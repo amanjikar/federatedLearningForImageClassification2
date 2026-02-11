@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>FL Command Center</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .stats-card { border: none; border-radius: 12px; transition: 0.3s; }
+        .list-group-item { border-left: none; border-right: none; }
+    </style>
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark mb-4 shadow-sm">
+        <div class="container">
+            <span class="navbar-brand fw-bold"><i class="fas fa-network-wired me-2"></i> Federated Learning Center</span>
+            <a href="/" class="btn btn-outline-light btn-sm">Predictor View</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="row g-3 mb-4 text-center">
+            <div class="col-md-4">
+                <div class="card stats-card shadow-sm bg-primary text-white p-3">
+                    <h6>Total Training Rounds</h6>
+                    <h2>{{ history.round }}</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card stats-card shadow-sm bg-success text-white p-3">
+                    <h6>Global Model Accuracy</h6>
+                    <h2>{{ history.accuracy }}%</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card stats-card shadow-sm bg-white p-3 border-start border-primary border-4">
+                    <h6>Weights Received</h6>
+                    <h2>{{ weight_count }} / 3</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-white py-3 fw-bold"><i class="fas fa-hospital me-2"></i>Incoming Client Updates</div>
+                    <div class="card-body p-0">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr><th>Hospital</th><th>Local Accuracy</th><th>Status</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for client in clients %}
+                                <tr>
+                                    <td>{{ client.client }}</td>
+                                    <td><span class="text-success fw-bold">{{ client.accuracy|round(2) }}%</span></td>
+                                    <td><span class="badge bg-success">Received</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <div class="p-3">
+                            <a href="/merge" class="btn btn-primary w-100 {% if weight_count < 1 %}disabled{% endif %}">
+                                <i class="fas fa-layer-group me-1"></i> Aggregate Weights (FedAvg)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-dark text-white py-3 fw-bold"><i class="fas fa-history me-2"></i>Global Log</div>
+                    <div class="list-group list-group-flush" style="max-height: 400px; overflow-y: auto;">
+                        {% for log in history.logs|reverse %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted d-block">{{ log.round_name }}</small>
+                                <strong>{{ log.clients }} Hospitals</strong>
+                            </div>
+                            <span class="badge bg-info rounded-pill">Acc: {{ log.accuracy }}%</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
